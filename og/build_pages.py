@@ -347,7 +347,6 @@ word = f'''
     <span class="sticker butter kicker">First Thursday</span>
     <h1 class="h h-xl">The Word of the Lord for <span class="script" data-month>December</span></h1>
     <p class="lede" style="margin-top:18px"><b data-when>Tonight at 8 PM Central</b>, live on YouTube. Drop your name and email and the link is yours.</p>
-    <p class="lede" style="margin-top:12px">You'll also get an email every Thursday before we go live, so you never miss a word.</p>
   </div>
 </section>
 <section class="sec" style="padding-top:0">
@@ -355,7 +354,6 @@ word = f'''
     <div class="signup-aside">
       <h2 class="h h-lg">Get the <span class="script">link.</span></h2>
       <p class="lede">Two fields. That's it.</p>
-      <span class="sticker alt">Unsubscribe anytime</span>
     </div>
     <div class="form-card tex" data-form>
       {TAPE.replace('class="tape"', 'class="tape t1"')}{TAPE.replace('class="tape"', 'class="tape t2"')}
