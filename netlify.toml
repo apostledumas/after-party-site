@@ -11,6 +11,20 @@
   publish = "public"
   functions = "netlify/functions"
 
+# First-Thursday "comment <MONTH>" links all land on /word (it names the month itself)
+[[redirects]]
+  from = "/december"
+  to = "/word"
+  status = 301
+[[redirects]]
+  from = "/january"
+  to = "/word"
+  status = 301
+[[redirects]]
+  from = "/february"
+  to = "/word"
+  status = 301
+
 [[headers]]
   for = "/admin/*"
   [headers.values]

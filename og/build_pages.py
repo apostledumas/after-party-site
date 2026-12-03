@@ -336,3 +336,85 @@ testify_js = '''
 })();
 </script>'''
 page("testify", "Testify", "Got a word on The After Party? Tell us how accurate it was, how it impacted you, and what God did.", testify, testify_js)
+
+
+# ---------------------------------------------------------------- /word  (first-Thursday "Word of the Lord for <Month>")
+# Instagram: comment the month (DECEMBER, JANUARY...) -> ManyChat DM -> this page. Name + email unlock the watch link and
+# put them on the list (public.subscribers), so they get the hour-before email every Thursday. /december etc. redirect here.
+word = f'''
+<section class="hero">
+  <div class="wrap">
+    <span class="sticker butter kicker">First Thursday</span>
+    <h1 class="h h-xl">The Word of the Lord for <span class="script" data-month>December</span></h1>
+    <p class="lede" style="margin-top:18px"><b data-when>Tonight at 8 PM Central</b>, live on YouTube. Drop your name and email and the link is yours.</p>
+    <p class="lede" style="margin-top:12px">You'll also get an email every Thursday before we go live, so you never miss a word.</p>
+  </div>
+</section>
+<section class="sec" style="padding-top:0">
+  <div class="wrap signup-grid">
+    <div class="signup-aside">
+      <h2 class="h h-lg">Get the <span class="script">link.</span></h2>
+      <p class="lede">Two fields. That's it.</p>
+      <span class="sticker alt">Unsubscribe anytime</span>
+    </div>
+    <div class="form-card tex" data-form>
+      {TAPE.replace('class="tape"', 'class="tape t1"')}{TAPE.replace('class="tape"', 'class="tape t2"')}
+      {POPPER("formPopper", "position:absolute;right:-16px;top:-46px;width:96px;transform:rotate(12deg);pointer-events:none").replace('class="mini" id="formPopper"', 'class="mini form-popper" id="formPopper"')}
+      <form data-word novalidate>
+        <p class="hp" aria-hidden="true"><label>Company <input name="company" tabindex="-1" autocomplete="off"></label></p>
+        <div class="field"><label for="w-name">First name</label><input id="w-name" name="name" autocomplete="given-name" maxlength="120"></div>
+        <div class="field"><label for="w-email">Email</label><input id="w-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254"></div>
+        <button class="btn btn-red" type="submit"><i><svg><use href="#i-arrow"/></svg></i>Send me the link</button>
+        <p class="fine err" data-error hidden></p>
+      </form>
+      <div class="done" tabindex="-1">
+        <span class="sticker butter">You're in</span>
+        <h3>Here's your link.</h3>
+        <p><span data-when2>Tonight at 8 PM Central</span>. Tap below, and hit the bell so YouTube pings you when we go live.</p>
+        <div class="btns" style="margin-top:18px"><a class="btn btn-red" href="https://www.youtube.com/@doingitwiththedumases/live" target="_blank" rel="noopener"><i><svg><use href="#i-arrow"/></svg></i>Watch live on YouTube</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+'''
+word_js = '''
+<script>
+/* /word: month + "tonight" text from Central time; name + email -> /api/subscribe -> reveal the watch link.
+   Remembers this browser so a second tap from the DM goes straight to the link. */
+(function () {
+  const TZ = "America/Chicago", now = new Date();
+  const part = (o) => new Intl.DateTimeFormat("en-US", Object.assign({ timeZone: TZ }, o)).format(now);
+  const y = +part({ year: "numeric" }), m = +part({ month: "numeric" }) - 1, d = +part({ day: "numeric" });
+  const firstThu = (yy, mm) => { const w = new Date(Date.UTC(yy, mm, 1)).getUTCDay(); return 1 + ((4 - w + 7) % 7); };
+  let yy = y, mm = m, ft = firstThu(y, m);
+  if (d > ft) { mm = (m + 1) % 12; yy = m == 11 ? y + 1 : y; ft = firstThu(yy, mm); }
+  const name = new Intl.DateTimeFormat("en-US", { month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(yy, mm, 15)));
+  const when = (yy == y && mm == m && ft == d) ? "Tonight at 8 PM Central" : `Thursday, ${name} ${ft} at 8 PM Central`;
+  document.querySelectorAll("[data-month]").forEach((e) => (e.textContent = name));
+  document.querySelector("[data-when]").textContent = when;
+  document.querySelector("[data-when2]").textContent = when;
+  const wrap = document.querySelector("[data-form]"), form = wrap.querySelector("form");
+  const done = () => { wrap.classList.add("is-done"); wrap.querySelector(".done").focus(); };
+  try { if (localStorage.getItem("ap_sub")) done(); } catch (e) {}
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const err = form.querySelector("[data-error]"), btn = form.querySelector("[type=submit]"), label = btn.innerHTML;
+    const body = Object.fromEntries(new FormData(form));
+    body.source = (new URLSearchParams(location.search).get("src") || "ig-" + name.toLowerCase()).slice(0, 40);
+    err.hidden = true;
+    if (!String(body.name || "").trim()) { err.textContent = "Add your first name."; err.hidden = false; return; }
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(String(body.email || "").trim())) { err.textContent = "That email doesn't look right."; err.hidden = false; return; }
+    btn.disabled = true; btn.textContent = "Sending...";
+    try {
+      const res = await fetch("/api/subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(out.error || "That didn't go through.");
+      try { localStorage.setItem("ap_sub", "1"); } catch (e) {}
+      done();
+      if (window.pop) pop(document.getElementById("formPopper"), 0, 160);
+      if (window.cannons) cannons();
+    } catch (x) { err.textContent = x.message; err.hidden = false; btn.disabled = false; btn.innerHTML = label; }
+  });
+})();
+</script>'''
+page("word", "The Word of the Lord", "Every first Thursday, the Word of the Lord for the month, live on YouTube at 8 PM Central. Get the link.", word, word_js)
