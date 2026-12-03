@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Word of the Lord | The After Party</title>
-<meta name="description" content="Every first Thursday, the Word of the Lord for the month, live on YouTube at 8 PM Central. Get the link.">
+<meta name="description" content="Every first Thursday, the Word of the Lord for the month, live on YouTube at 6 PM Pacific, 8 PM Central, 9 PM Eastern. Get the link.">
 <meta name="theme-color" content="#121110">
 <link rel="canonical" href="https://theafterparty.tv/word">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="The After Party">
 <meta property="og:url" content="https://theafterparty.tv/word">
 <meta property="og:title" content="The Word of the Lord | The After Party">
-<meta property="og:description" content="Every first Thursday, the Word of the Lord for the month, live on YouTube at 8 PM Central. Get the link.">
+<meta property="og:description" content="Every first Thursday, the Word of the Lord for the month, live on YouTube at 6 PM Pacific, 8 PM Central, 9 PM Eastern. Get the link.">
 <meta property="og:image" content="https://theafterparty.tv/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -52,7 +52,7 @@
   <div class="wrap">
     <span class="sticker butter kicker">First Thursday</span>
     <h1 class="h h-xl">The Word of the Lord for <span class="script" data-month>December</span></h1>
-    <p class="lede" style="margin-top:18px"><b data-when>Tonight at 8 PM Central</b>, live on YouTube. Drop your name and email and the link is yours.</p>
+    <p class="lede" style="margin-top:18px"><b data-when>Tonight</b> at <b>6 PM Pacific, 8 PM Central, 9 PM Eastern</b>, live on YouTube. Drop your name and email and the link is yours.</p>
   </div>
 </section>
 <section class="sec" style="padding-top:0">
@@ -74,7 +74,7 @@
       <div class="done" tabindex="-1">
         <span class="sticker butter">You're in</span>
         <h3>Here's your link.</h3>
-        <p><span data-when2>Tonight at 8 PM Central</span>. Tap below, and hit the bell so YouTube pings you when we go live.</p>
+        <p><span data-when2>Tonight</span> at 6 PM Pacific, 8 PM Central, 9 PM Eastern. Tap below, and hit the bell so YouTube pings you when we go live.</p>
         <div class="btns" style="margin-top:18px"><a class="btn btn-red" href="https://www.youtube.com/@doingitwiththedumases/live" target="_blank" rel="noopener"><i><svg><use href="#i-arrow"/></svg></i>Watch live on YouTube</a></div>
       </div>
     </div>
@@ -114,7 +114,7 @@
   let yy = y, mm = m, ft = firstThu(y, m);
   if (d > ft) { mm = (m + 1) % 12; yy = m == 11 ? y + 1 : y; ft = firstThu(yy, mm); }
   const name = new Intl.DateTimeFormat("en-US", { month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(yy, mm, 15)));
-  const when = (yy == y && mm == m && ft == d) ? "Tonight at 8 PM Central" : `Thursday, ${name} ${ft} at 8 PM Central`;
+  const when = (yy == y && mm == m && ft == d) ? "Tonight" : `Thursday, ${name} ${ft},`;
   document.querySelectorAll("[data-month]").forEach((e) => (e.textContent = name));
   document.querySelector("[data-when]").textContent = when;
   document.querySelector("[data-when2]").textContent = when;

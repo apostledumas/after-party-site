@@ -346,7 +346,7 @@ word = f'''
   <div class="wrap">
     <span class="sticker butter kicker">First Thursday</span>
     <h1 class="h h-xl">The Word of the Lord for <span class="script" data-month>December</span></h1>
-    <p class="lede" style="margin-top:18px"><b data-when>Tonight at 8 PM Central</b>, live on YouTube. Drop your name and email and the link is yours.</p>
+    <p class="lede" style="margin-top:18px"><b data-when>Tonight</b> at <b>6 PM Pacific, 8 PM Central, 9 PM Eastern</b>, live on YouTube. Drop your name and email and the link is yours.</p>
   </div>
 </section>
 <section class="sec" style="padding-top:0">
@@ -368,7 +368,7 @@ word = f'''
       <div class="done" tabindex="-1">
         <span class="sticker butter">You're in</span>
         <h3>Here's your link.</h3>
-        <p><span data-when2>Tonight at 8 PM Central</span>. Tap below, and hit the bell so YouTube pings you when we go live.</p>
+        <p><span data-when2>Tonight</span> at 6 PM Pacific, 8 PM Central, 9 PM Eastern. Tap below, and hit the bell so YouTube pings you when we go live.</p>
         <div class="btns" style="margin-top:18px"><a class="btn btn-red" href="https://www.youtube.com/@doingitwiththedumases/live" target="_blank" rel="noopener"><i><svg><use href="#i-arrow"/></svg></i>Watch live on YouTube</a></div>
       </div>
     </div>
@@ -387,7 +387,7 @@ word_js = '''
   let yy = y, mm = m, ft = firstThu(y, m);
   if (d > ft) { mm = (m + 1) % 12; yy = m == 11 ? y + 1 : y; ft = firstThu(yy, mm); }
   const name = new Intl.DateTimeFormat("en-US", { month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(yy, mm, 15)));
-  const when = (yy == y && mm == m && ft == d) ? "Tonight at 8 PM Central" : `Thursday, ${name} ${ft} at 8 PM Central`;
+  const when = (yy == y && mm == m && ft == d) ? "Tonight" : `Thursday, ${name} ${ft},`;
   document.querySelectorAll("[data-month]").forEach((e) => (e.textContent = name));
   document.querySelector("[data-when]").textContent = when;
   document.querySelector("[data-when2]").textContent = when;
@@ -415,4 +415,4 @@ word_js = '''
   });
 })();
 </script>'''
-page("word", "The Word of the Lord", "Every first Thursday, the Word of the Lord for the month, live on YouTube at 8 PM Central. Get the link.", word, word_js)
+page("word", "The Word of the Lord", "Every first Thursday, the Word of the Lord for the month, live on YouTube at 6 PM Pacific, 8 PM Central, 9 PM Eastern. Get the link.", word, word_js)
