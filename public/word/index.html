@@ -52,7 +52,7 @@
   <div class="wrap">
     <span class="sticker butter kicker">First Thursday</span>
     <h1 class="h h-xl">The Word of the Lord for <span class="script" data-month>December</span></h1>
-    <p class="lede" style="margin-top:18px"><b data-when>Tonight</b> at <b>6 PM Pacific, 8 PM Central, 9 PM Eastern</b>, live on YouTube. Drop your name and email and the link is yours.</p>
+    <p class="lede" style="margin-top:18px" data-lede><b data-when>Tonight</b> at <b>6 PM Pacific, 8 PM Central, 9 PM Eastern</b>, live on YouTube. Drop your name and email and the link is yours.</p>
   </div>
 </section>
 <section class="sec" style="padding-top:0">
@@ -68,14 +68,14 @@
         <p class="hp" aria-hidden="true"><label>Company <input name="company" tabindex="-1" autocomplete="off"></label></p>
         <div class="field"><label for="w-name">First name</label><input id="w-name" name="name" autocomplete="given-name" maxlength="120"></div>
         <div class="field"><label for="w-email">Email</label><input id="w-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254"></div>
-        <button class="btn btn-red" type="submit"><i><svg><use href="#i-arrow"/></svg></i>Send me the link</button>
+        <button class="btn btn-red" type="submit"><i><svg><use href="#i-arrow"/></svg></i><span data-sendlbl>Send me the link</span></button>
         <p class="fine err" data-error hidden></p>
       </form>
       <div class="done" tabindex="-1">
         <span class="sticker butter">You're in</span>
         <h3>Here's your link.</h3>
-        <p><span data-when2>Tonight</span> at 6 PM Pacific, 8 PM Central, 9 PM Eastern. Tap below, and hit the bell so YouTube pings you when we go live.</p>
-        <div class="btns" style="margin-top:18px"><a class="btn btn-red" href="https://www.youtube.com/@doingitwiththedumases/live" target="_blank" rel="noopener"><i><svg><use href="#i-arrow"/></svg></i>Watch live on YouTube</a></div>
+        <p data-donep><span data-when2>Tonight</span> at 6 PM Pacific, 8 PM Central, 9 PM Eastern. Tap below, and hit the bell so YouTube pings you when we go live.</p>
+        <div class="btns" style="margin-top:18px"><a class="btn btn-red" data-watch href="https://www.youtube.com/@doingitwiththedumases/live" target="_blank" rel="noopener"><i><svg><use href="#i-arrow"/></svg></i><span data-watchlbl>Watch live on YouTube</span></a></div>
       </div>
     </div>
   </div>
@@ -110,14 +110,27 @@
   const TZ = "America/Chicago", now = new Date();
   const part = (o) => new Intl.DateTimeFormat("en-US", Object.assign({ timeZone: TZ }, o)).format(now);
   const y = +part({ year: "numeric" }), m = +part({ month: "numeric" }) - 1, d = +part({ day: "numeric" });
+  const hr = +part({ hour: "numeric", hourCycle: "h23" });
+  /* Replays: after a first-Thursday show (10 PM Central that night), the rest of that month the page
+     hands out the replay instead of jumping ahead to next month. Add each month's replay here. */
+  const REPLAYS = { "2026-12": "https://www.youtube.com/watch?v=8kIqiJzRnkY" };
   const firstThu = (yy, mm) => { const w = new Date(Date.UTC(yy, mm, 1)).getUTCDay(); return 1 + ((4 - w + 7) % 7); };
-  let yy = y, mm = m, ft = firstThu(y, m);
-  if (d > ft) { mm = (m + 1) % 12; yy = m == 11 ? y + 1 : y; ft = firstThu(yy, mm); }
+  const ft0 = firstThu(y, m), rep = REPLAYS[`${y}-${String(m + 1).padStart(2, "0")}`];
+  const replay = !!rep && (d > ft0 || (d == ft0 && hr >= 22));
+  let yy = y, mm = m, ft = ft0;
+  if (!replay && d > ft) { mm = (m + 1) % 12; yy = m == 11 ? y + 1 : y; ft = firstThu(yy, mm); }
   const name = new Intl.DateTimeFormat("en-US", { month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(yy, mm, 15)));
   const when = (yy == y && mm == m && ft == d) ? "Tonight" : `Thursday, ${name} ${ft},`;
   document.querySelectorAll("[data-month]").forEach((e) => (e.textContent = name));
   document.querySelector("[data-when]").textContent = when;
   document.querySelector("[data-when2]").textContent = when;
+  if (replay) {
+    document.querySelector("[data-lede]").textContent = "Missed it live? The replay is up. Drop your name and email and it's yours.";
+    document.querySelector("[data-donep]").textContent = "Grab something to write with. Then join us live every Thursday at 6 PM Pacific, 8 PM Central, 9 PM Eastern.";
+    const a = document.querySelector("[data-watch]"); a.href = rep;
+    document.querySelector("[data-watchlbl]").textContent = "Watch the replay";
+    document.querySelector("[data-sendlbl]").textContent = "Send me the replay";
+  }
   const wrap = document.querySelector("[data-form]"), form = wrap.querySelector("form");
   const done = () => { wrap.classList.add("is-done"); wrap.querySelector(".done").focus(); };
   try { if (localStorage.getItem("ap_sub")) done(); } catch (e) {}
