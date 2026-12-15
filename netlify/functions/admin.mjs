@@ -75,8 +75,8 @@ export default async (req) => {
     const show = q.get("show") || "all";
     const shows = await sql`SELECT show_at, count(*)::int AS n, count(*) FILTER (WHERE status = 'invited')::int AS invited FROM public.signups GROUP BY show_at ORDER BY show_at DESC`;
     const rows = show === "all"
-      ? await sql`SELECT id, name, email, phone, show_at, status, invited_at, emailed_at, created_at FROM public.signups ORDER BY show_at DESC, created_at ASC LIMIT 2000`
-      : await sql`SELECT id, name, email, phone, show_at, status, invited_at, emailed_at, created_at FROM public.signups WHERE show_at = ${show} ORDER BY created_at ASC`;
+      ? await sql`SELECT id, name, email, phone, show_at, status, invited_at, emailed_at, created_at, track, church, role, city FROM public.signups ORDER BY show_at DESC, created_at ASC LIMIT 2000`
+      : await sql`SELECT id, name, email, phone, show_at, status, invited_at, emailed_at, created_at, track, church, role, city FROM public.signups WHERE show_at = ${show} ORDER BY created_at ASC`;
     const next = nextShow();
     return json(200, { shows, rows, email: !!(Netlify.env.get("RESEND_API_KEY") && Netlify.env.get("MAIL_FROM") && Netlify.env.get("ZOOM_LINK")), next: new Date(next.start).toISOString() });
   }

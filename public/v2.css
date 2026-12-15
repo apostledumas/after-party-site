@@ -593,3 +593,14 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 /* minmax(0,1fr): long names were stretching their columns, so the chips came out different sizes */
 .mystery-row { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 @media (max-width: 600px) { .mystery-row { gap: 6px; } .mystery-row .n { font-size: 9.5px; letter-spacing: -.02em; } }
+
+/* private nights: homepage notice + /leaders form extras */
+[hidden] { display: none !important; }
+.priv-note h3 { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.priv-note p { font-size: 16px; line-height: 1.55; }
+.field select { width: 100%; min-height: 54px; padding: 14px 16px; font: inherit; font-size: 16px; color: var(--ink); background: #fff; border: 2px solid rgba(18, 17, 16, 0.12); border-radius: 16px; appearance: auto; }
+.field select:focus { outline: none; border-color: var(--red); }
+.verse { margin: 26px 0 0; padding: 18px 22px; border-left: 6px solid var(--red); background: rgba(246, 242, 234, 0.06); border-radius: 0 16px 16px 0; font-size: 19px; line-height: 1.5; max-width: 620px; }
+.verse cite { display: block; margin-top: 6px; font-style: normal; font-size: 14px; opacity: 0.7; }
+.who { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 0; padding: 0; list-style: none; }
+.who li { padding: 9px 16px; border-radius: 999px; background: rgba(246, 242, 234, 0.1); font-weight: 700; font-size: 15px; }

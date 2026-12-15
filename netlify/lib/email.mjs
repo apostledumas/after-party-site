@@ -340,6 +340,118 @@ Sherman and The After Party team`,
   };
 }
 
+/* ---------- private nights (no YouTube broadcast; a private Zoom for one audience) ----------
+   Keyed by show start (UTC ISO). On a private night the public hour-before and 20-minute emails do NOT go out.
+   Instead, only people who registered on that night's page (signups.track) get their Zoom link. */
+export const PRIVATE_SHOWS = {
+  "2026-12-18T02:00:00.000Z": { track: "leaders", page: "/leaders", name: "Senior Leaders Night" },
+};
+export const privateShow = (ms) => PRIVATE_SHOWS[new Date(ms).toISOString()] || null;
+/** the next private night that hasn't ended, or null */
+export function nextPrivateShow(track, now = Date.now()) {
+  const len = SHOW.weeklyLengthMin * 6e4;
+  const hit = Object.entries(PRIVATE_SHOWS).map(([iso, o]) => ({ ...o, start: Date.parse(iso), end: Date.parse(iso) + len }))
+    .filter((s) => s.track === track && now < s.end).sort((a, b) => a.start - b.start)[0];
+  return hit || null;
+}
+const TIMES = "6 PM Pacific, 8 PM Central, 9 PM Eastern";
+const leaderDay = (ms) => new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "long", month: "long", day: "numeric" }).format(new Date(ms));
+const zoomBox = (zoom) => card(C.red, "Your private Zoom link", `<a href="${esc(zoom)}" style="color:#ffffff;font-weight:800;word-break:break-all">${esc(zoom)}</a><br>You'll land in the waiting room. We'll let you in.`, "#ffffff");
+const privacyCard = () => card(C.ink, "This room is private.", `Please don't post or forward the Zoom link. Know a senior pastor or senior leader who needs to be there? Send them to <a href="${SITE}/leaders" style="color:${C.butter};font-weight:800">theafterparty.tv/leaders</a> so they can register.`, C.paper);
+
+/** registering for Senior Leaders Night. zoom is set only when they register inside the last ~45 minutes. */
+export function leadersRegisteredEmail(row, show, zoom) {
+  const first = firstName(row.name), day = leaderDay(show.start);
+  return {
+    subject: zoom ? `${first}, you're in. Here's your Zoom link` : `${first}, you're registered for Senior Leaders Night`,
+    html: layout({
+      preheader: zoom ? "We start soon. Your private Zoom link is inside." : `${day}, ${TIMES}. Your Zoom link comes an hour before.`,
+      kicker: sticker("Senior leaders only", C.butter, -2),
+      title: `You're in, ${esc(first)}.`,
+      intro: `Thank you for registering for <b>Senior Leaders Night</b>, a private After Party on Zoom for senior pastors and senior leaders. <b>${esc(day)}, ${TIMES}.</b><br><br>I believe heaven has a word for you, and I'm going to bring on as many of you as I can and minister prophetically. ${zoom ? "We start soon, so your link is right here." : "Your private Zoom link comes to this inbox about an hour before we start (check spam and promotions too)."}`,
+      cards: [
+        ...(zoom ? [zoomBox(zoom)] : []),
+        card(C.butter, "Camera on.", "I want to see your face when I minister to you. Sit facing a lamp or a window."),
+        card(C.pink, "Find a private place.", "I may speak to your house, your family and your assignment. Be somewhere you can hear and receive."),
+        card("#ffffff", "Have something to record with.", "A second phone or a notepad. Some words make sense later, and you'll want them word for word."),
+        privacyCard(),
+      ],
+      ...(zoom ? { cta: { label: "Join the Zoom", href: zoom } } : {}),
+      unsub: unsubUrl(row.email),
+    }),
+    text: `You're in, ${first}.
+
+Thank you for registering for Senior Leaders Night, a private After Party on Zoom for senior pastors and senior leaders. ${day}, ${TIMES}.
+
+${zoom ? `Your private Zoom link: ${zoom}` : "Your private Zoom link comes to this inbox about an hour before we start (check spam and promotions too)."}
+
+- Camera on, facing the light.
+- Find a private place. I may speak to your house, your family and your assignment.
+- Have something to record with.
+- This room is private. Please don't post or forward the link. Know a senior leader who should be there? Send them to ${SITE}/leaders.
+
+Sherman and The After Party team
+Stop show reminders: ${unsubUrl(row.email)}`,
+  };
+}
+
+/** the hour-before email on a private night: the Zoom link */
+export function leadersLinkEmail(row, show, zoom) {
+  const first = firstName(row.name);
+  return {
+    subject: `${first}, here's your Zoom link for tonight`,
+    html: layout({
+      preheader: `Senior Leaders Night starts at ${TIMES}. Your private link is inside.`,
+      kicker: sticker("Tonight · Senior leaders only", C.butter, -2),
+      title: `${esc(first)}, here's your link.`,
+      intro: `Senior Leaders Night starts in an hour: <b>${TIMES}</b>. Join a few minutes early. You'll land in the waiting room and we'll let you in.`,
+      cards: [
+        zoomBox(zoom),
+        card(C.butter, "Camera on, private place.", "Face the light, and be somewhere you can hear and receive."),
+        card("#ffffff", "Have something to record with.", "A second phone or a notepad, so you have your word word for word."),
+        privacyCard(),
+      ],
+      cta: { label: "Join the Zoom", href: zoom },
+      unsub: unsubUrl(row.email),
+    }),
+    text: `${first}, here's your link.
+
+Senior Leaders Night starts in an hour: ${TIMES}.
+
+Your private Zoom link: ${zoom}
+
+Join a few minutes early. You'll land in the waiting room and we'll let you in. Camera on, private place, something to record with.
+
+Please don't post or forward this link. Know a senior leader who should be there? Send them to ${SITE}/leaders.
+
+Sherman and The After Party team
+Stop show reminders: ${unsubUrl(row.email)}`,
+  };
+}
+
+/** about 20 minutes before a private night */
+export function leadersSoonEmail(row, show, zoom, mins) {
+  const first = firstName(row.name);
+  return {
+    subject: `${first}, we start in ${mins} minutes`,
+    html: layout({
+      preheader: "Your private Zoom link again, so you don't have to dig for it.",
+      kicker: sticker("Almost time", C.pink, -3),
+      title: `${esc(first)}, we start in ${mins} minutes.`,
+      intro: `Here's your link again so you don't have to dig for it. Camera on, private place, and something to record with.`,
+      cards: [zoomBox(zoom)],
+      cta: { label: "Join the Zoom", href: zoom },
+      unsub: unsubUrl(row.email),
+    }),
+    text: `${first}, we start in ${mins} minutes.
+
+Your private Zoom link: ${zoom}
+
+Sherman and The After Party team
+Stop show reminders: ${unsubUrl(row.email)}`,
+  };
+}
+
 /* ---------- Resend ---------- */
 export function mailConfig() {
   return { key: Netlify.env.get("RESEND_API_KEY"), from: Netlify.env.get("MAIL_FROM"), replyTo: Netlify.env.get("MAIL_REPLY_TO") };
@@ -371,10 +483,11 @@ export async function sendBatch(items) {
   return (out.data || []).map((d) => d.id);
 }
 
-/** the hour-before reminder for `show`, to every requester who hasn't unsubscribed and hasn't had it yet. */
 /** the ~20-minute heads up, only to people who requested this show. email_log kind 'soon' makes it once per person. */
 export async function sendSoon(sql, show, mins) {
   const showIso = new Date(show.start).toISOString();
+  const priv = privateShow(show.start);
+  if (priv) return sendPrivate(sql, show, priv, "soon", (p, zoom) => leadersSoonEmail(p, show, zoom, mins));
   const people = await sql`
     SELECT DISTINCT ON (lower(s.email)) s.id, s.name, lower(s.email) AS email
     FROM public.signups s
@@ -395,8 +508,35 @@ export async function sendSoon(sql, show, mins) {
   }
   return { sent, failed, audience: people.length };
 }
+/** private night: only that night's registrants (not passed, not unsubscribed), with the Zoom link. Nobody else. */
+async function sendPrivate(sql, show, priv, kind, make) {
+  const showIso = new Date(show.start).toISOString();
+  const zoom = (Netlify.env.get("ZOOM_LINK") || "").trim();
+  if (!/^https:\/\//.test(zoom)) { console.error("private night: ZOOM_LINK missing"); return { sent: 0, failed: 0, audience: 0, note: "zoom-missing" }; }
+  const people = await sql`
+    SELECT DISTINCT ON (lower(s.email)) s.id, s.name, lower(s.email) AS email
+    FROM public.signups s
+    WHERE s.show_at = ${showIso} AND s.track = ${priv.track} AND s.status <> 'declined'
+      AND NOT EXISTS (SELECT 1 FROM public.unsubscribes u WHERE u.email = lower(s.email))
+      AND NOT EXISTS (SELECT 1 FROM public.email_log l WHERE l.kind = ${kind} AND l.show_at = ${showIso} AND lower(l.email) = lower(s.email))
+    ORDER BY lower(s.email), s.id`;
+  let sent = 0, failed = 0;
+  for (let i = 0; i < people.length; i += 100) {
+    const chunk = people.slice(i, i + 100);
+    try {
+      const ids = await sendBatch(chunk.map((p) => ({ to: p.email, msg: make(p, zoom) })));
+      for (let j = 0; j < chunk.length; j++) {
+        await sql`INSERT INTO public.email_log (kind, email, signup_id, show_at, resend_id) VALUES (${kind}, ${chunk[j].email}, ${chunk[j].id}, ${showIso}, ${ids[j] || null}) ON CONFLICT DO NOTHING`;
+      }
+      sent += chunk.length;
+    } catch (e) { console.error("private batch", kind, e.message); failed += chunk.length; }
+  }
+  return { sent, failed, audience: people.length, private: priv.track };
+}
 export async function sendReminders(sql, show) {
   const showIso = new Date(show.start).toISOString();
+  const priv = privateShow(show.start);
+  if (priv) return sendPrivate(sql, show, priv, "reminder", (p, zoom) => leadersLinkEmail(p, show, zoom));
   const people = await sql`
     SELECT DISTINCT ON (lower(s.email)) lower(s.email) AS email, s.name, s.mine
     FROM (SELECT email, name, (show_at = ${showIso}) AS mine FROM public.signups

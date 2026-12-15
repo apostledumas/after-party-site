@@ -25,6 +25,28 @@
   to = "/word"
   status = 301
 
+# Senior Leaders Night (private Zoom, Dec 17 2026): short links all land on /leaders
+[[redirects]]
+  from = "/pastors"
+  to = "/leaders"
+  status = 301
+[[redirects]]
+  from = "/pastor"
+  to = "/leaders"
+  status = 301
+[[redirects]]
+  from = "/shepherds"
+  to = "/leaders"
+  status = 301
+[[redirects]]
+  from = "/senior"
+  to = "/leaders"
+  status = 301
+[[redirects]]
+  from = "/seniorleaders"
+  to = "/leaders"
+  status = 301
+
 [[headers]]
   for = "/admin/*"
   [headers.values]

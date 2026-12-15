@@ -21,6 +21,8 @@ const CONFIG = {
   weeklyFirst: Date.UTC(2026, 10, 6, 2, 0),                     // Thu Nov 5, 8 PM CST (DST ends Nov 1)
   weeklyLengthMin: 180,                                         // the show runs ~2.5h; at 11 PM CT "next up" rolls to next Thursday
   signupEndpoint: "/api/signup",
+  // private nights: no public show, no public requests; the sign-up card points to that night's page instead
+  privateShows: { "2026-12-18T02:00:00.000Z": "/leaders" },
 };
 
 /* ── SHIPS UNTOUCHED · WebLove Template 50 physics (locked; colors and emitters are ours) ── */
@@ -169,6 +171,9 @@ function tick() {
     document.querySelectorAll("[data-next-label]").forEach((el) => (el.textContent = s.special ? "Relaunch in" : "Next show in"));
     document.querySelectorAll("[data-next-date]").forEach((el) => (el.textContent = fmt(s.start, { weekday: "short", month: "short", day: "numeric" }) + ", " + fmt(s.start, { hour: "numeric", minute: "2-digit" }) + " CT"));
     document.querySelectorAll("input[name=show_at]").forEach((el) => (el.value = new Date(s.start).toISOString()));
+    const priv = CONFIG.privateShows[new Date(s.start).toISOString()];
+    document.querySelectorAll("[data-private-note]").forEach((el) => (el.hidden = !priv));
+    document.querySelectorAll("form[data-signup]").forEach((el) => (el.hidden = !!priv));
     measure(); lastY = -1;
   }
   let left = Math.max(0, s.start - now);

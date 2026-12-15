@@ -188,7 +188,7 @@ function render() {
   $("#stats").innerHTML = `<span class="stat"><b>${data.rows.length}</b> signed up</span><span class="stat"><b>${c("requested")}</b> waiting</span><span class="stat"><b>${c("invited")}</b> invited</span><span class="stat"><b>${data.rows.filter((r) => r.emailed_at).length}</b> emailed</span>`;
   $("#rows").innerHTML = rows.map((r) => `<tr data-id="${r.id}" class="${picked.has(r.id) ? "sel" : ""} ${fresh.has(r.id) ? "new" : ""}">
     <td><input type="checkbox" aria-label="Select ${esc(r.name)}" ${picked.has(r.id) ? "checked" : ""}></td>
-    <td><div class="name">${esc(r.name)}</div><div class="sub">${esc(r.email)} &middot; ${esc(r.phone)}</div><div class="sub">Signed up ${esc(fmt(r.created_at, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }))}</div></td>
+    <td><div class="name">${esc(r.name)}</div><div class="sub">${esc(r.email)} &middot; ${esc(r.phone)}</div>${r.track === "leaders" ? `<div class="sub"><b>${esc(r.role || "")}</b> &middot; ${esc(r.church || "")}${r.city ? " &middot; " + esc(r.city) : ""}</div>` : ""}<div class="sub">Signed up ${esc(fmt(r.created_at, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }))}</div></td>
     <td class="sub">${esc(showLabel(r.show_at))}</td>
     <td><span class="pill ${r.status}">${r.status === "requested" ? "Waiting" : r.status === "invited" ? (r.emailed_at ? "Invited, emailed" : "Invited") : "Passed"}</span></td>
   </tr>`).join("");
@@ -230,9 +230,9 @@ $("#undo-btn").addEventListener("click", () => act({ action: "status", status: "
 
 $("#csv").addEventListener("click", () => {
   if (tab === "testimonies") { const rows = window.__testimonies || [], q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`; const csv = ["name,email,phone,accuracy,impact,testimony,ok_to_share,source,date"].concat(rows.map((r) => [r.name, r.email, r.phone, r.accuracy, r.impact, r.testimony, r.ok_to_share, r.source, r.created_at].map(q).join(","))).join("\n"); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "after-party-testimonies.csv"; a.click(); return; }
-  const rows = visible(), head = ["name", "email", "phone", "show", "status", "signed_up"];
+  const rows = visible(), head = ["name", "email", "phone", "show", "status", "signed_up", "role", "church", "city"];
   const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const csv = [head.join(",")].concat(rows.map((r) => [r.name, r.email, r.phone, showLabel(r.show_at), r.status, r.created_at].map(q).join(","))).join("\n");
+  const csv = [head.join(",")].concat(rows.map((r) => [r.name, r.email, r.phone, showLabel(r.show_at), r.status, r.created_at, r.role, r.church, r.city].map(q).join(","))).join("\n");
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "after-party-signups.csv"; a.click();
 });
 

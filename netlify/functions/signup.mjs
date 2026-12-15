@@ -3,7 +3,7 @@
 // No Instagram handle on purpose: people might think we looked at their page before calling on them.
 // No prayer need either: a word of knowledge has to land as something we had no way of knowing (Sherman, Oct 28).
 import { neon } from "@neondatabase/serverless";
-import { requestEmail, sendOne } from "../lib/email.mjs";
+import { requestEmail, sendOne, privateShow } from "../lib/email.mjs";
 
 const json = (status, body) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -38,6 +38,9 @@ export default async (req) => {
   // the page sends the next broadcast; refuse anything absurd (more than a day back or 60 days out)
   const now = Date.now();
   if (isNaN(showAt) || showAt < now - 864e5 || showAt > now + 60 * 864e5) return json(400, { error: "Refresh the page and try again." });
+  // a private night (e.g. Senior Leaders Night) has no public show: point people to that night's page instead
+  const priv = privateShow(showAt.getTime());
+  if (priv) return json(409, { error: `This Thursday is a private night for senior pastors and senior leaders. If that's you, register at theafterparty.tv${priv.page}. Public requests open again next show.` });
 
   // config check first: the first live test 500'd with an empty log, and "something broke" told us nothing.
   // Codes are safe to show (no secrets): config-missing / config-placeholder / config-format / db-<postgres code>.
