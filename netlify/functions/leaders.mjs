@@ -1,4 +1,4 @@
-// POST /api/leaders  ->  registration for a private Senior Leaders Night (free). One row in public.signups with track 'leaders'.
+// POST /api/leaders  ->  registration for Private Prophetic Ministry, a private Zoom for senior leaders (free). One row in public.signups with track 'leaders'.
 // Body (JSON): { name, email, phone, church, role, city, leader ("on"), company? (honeypot) }
 // The show comes from PRIVATE_SHOWS in lib/email.mjs, never from the page.
 // The Zoom link goes out about an hour before (reminder.mjs). Anyone who registers after that window gets it right away.

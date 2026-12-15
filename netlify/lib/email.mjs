@@ -344,7 +344,7 @@ Sherman and The After Party team`,
    Keyed by show start (UTC ISO). On a private night the public hour-before and 20-minute emails do NOT go out.
    Instead, only people who registered on that night's page (signups.track) get their Zoom link. */
 export const PRIVATE_SHOWS = {
-  "2026-12-18T02:00:00.000Z": { track: "leaders", page: "/leaders", name: "Senior Leaders Night" },
+  "2026-12-18T02:00:00.000Z": { track: "leaders", page: "/leaders", name: "Private Prophetic Ministry" },
 };
 export const privateShow = (ms) => PRIVATE_SHOWS[new Date(ms).toISOString()] || null;
 /** the next private night that hasn't ended, or null */
@@ -359,16 +359,16 @@ const leaderDay = (ms) => new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekd
 const zoomBox = (zoom) => card(C.red, "Your private Zoom link", `<a href="${esc(zoom)}" style="color:#ffffff;font-weight:800;word-break:break-all">${esc(zoom)}</a><br>You'll land in the waiting room. We'll let you in.`, "#ffffff");
 const privacyCard = () => card(C.ink, "This room is private.", `Please don't post or forward the Zoom link. Know a senior pastor or senior leader who needs to be there? Send them to <a href="${SITE}/leaders" style="color:${C.butter};font-weight:800">theafterparty.tv/leaders</a> so they can register.`, C.paper);
 
-/** registering for Senior Leaders Night. zoom is set only when they register inside the last ~45 minutes. */
+/** registering for Private Prophetic Ministry (senior leaders). zoom is set only when they register inside the last ~45 minutes. */
 export function leadersRegisteredEmail(row, show, zoom) {
   const first = firstName(row.name), day = leaderDay(show.start);
   return {
-    subject: zoom ? `${first}, you're in. Here's your Zoom link` : `${first}, you're registered for Senior Leaders Night`,
+    subject: zoom ? `${first}, you're in. Here's your Zoom link` : `${first}, you're registered for Private Prophetic Ministry`,
     html: layout({
       preheader: zoom ? "We start soon. Your private Zoom link is inside." : `${day}, ${TIMES}. Your Zoom link comes an hour before.`,
       kicker: sticker("Senior leaders only", C.butter, -2),
       title: `You're in, ${esc(first)}.`,
-      intro: `Thank you for registering for <b>Senior Leaders Night</b>, a private After Party on Zoom for senior pastors and senior leaders. <b>${esc(day)}, ${TIMES}.</b><br><br>I believe heaven has a word for you, and I'm going to bring on as many of you as I can and minister prophetically. ${zoom ? "We start soon, so your link is right here." : "Your private Zoom link comes to this inbox about an hour before we start (check spam and promotions too)."}`,
+      intro: `Thank you for registering for <b>Private Prophetic Ministry</b>, a private Zoom for senior pastors and senior leaders. <b>${esc(day)}, ${TIMES}.</b><br><br>I believe heaven has a word for you, and I'm going to bring on as many of you as I can and minister prophetically. ${zoom ? "We start soon, so your link is right here." : "Your private Zoom link comes to this inbox about an hour before we start (check spam and promotions too)."}`,
       cards: [
         ...(zoom ? [zoomBox(zoom)] : []),
         card(C.butter, "Camera on.", "I want to see your face when I minister to you. Sit facing a lamp or a window."),
@@ -381,7 +381,7 @@ export function leadersRegisteredEmail(row, show, zoom) {
     }),
     text: `You're in, ${first}.
 
-Thank you for registering for Senior Leaders Night, a private After Party on Zoom for senior pastors and senior leaders. ${day}, ${TIMES}.
+Thank you for registering for Private Prophetic Ministry, a private Zoom for senior pastors and senior leaders. ${day}, ${TIMES}.
 
 ${zoom ? `Your private Zoom link: ${zoom}` : "Your private Zoom link comes to this inbox about an hour before we start (check spam and promotions too)."}
 
@@ -401,10 +401,10 @@ export function leadersLinkEmail(row, show, zoom) {
   return {
     subject: `${first}, here's your Zoom link for tonight`,
     html: layout({
-      preheader: `Senior Leaders Night starts at ${TIMES}. Your private link is inside.`,
+      preheader: `Private Prophetic Ministry starts at ${TIMES}. Your private link is inside.`,
       kicker: sticker("Tonight · Senior leaders only", C.butter, -2),
       title: `${esc(first)}, here's your link.`,
-      intro: `Senior Leaders Night starts in an hour: <b>${TIMES}</b>. Join a few minutes early. You'll land in the waiting room and we'll let you in.`,
+      intro: `Private Prophetic Ministry starts in an hour: <b>${TIMES}</b>. Join a few minutes early. You'll land in the waiting room and we'll let you in.`,
       cards: [
         zoomBox(zoom),
         card(C.butter, "Camera on, private place.", "Face the light, and be somewhere you can hear and receive."),
@@ -416,7 +416,7 @@ export function leadersLinkEmail(row, show, zoom) {
     }),
     text: `${first}, here's your link.
 
-Senior Leaders Night starts in an hour: ${TIMES}.
+Private Prophetic Ministry starts in an hour: ${TIMES}.
 
 Your private Zoom link: ${zoom}
 
