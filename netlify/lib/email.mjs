@@ -511,8 +511,8 @@ export async function sendSoon(sql, show, mins) {
 /** private night: only that night's registrants (not passed, not unsubscribed), with the Zoom link. Nobody else. */
 async function sendPrivate(sql, show, priv, kind, make) {
   const showIso = new Date(show.start).toISOString();
-  const zoom = (Netlify.env.get("ZOOM_LINK") || "").trim();
-  if (!/^https:\/\//.test(zoom)) { console.error("private night: ZOOM_LINK missing"); return { sent: 0, failed: 0, audience: 0, note: "zoom-missing" }; }
+  const zoom = (Netlify.env.get("LEADERS_ZOOM_LINK") || Netlify.env.get("ZOOM_LINK") || "").trim();
+  if (!/^https:\/\//.test(zoom)) { console.error("private night: LEADERS_ZOOM_LINK missing"); return { sent: 0, failed: 0, audience: 0, note: "zoom-missing" }; }
   const people = await sql`
     SELECT DISTINCT ON (lower(s.email)) s.id, s.name, lower(s.email) AS email
     FROM public.signups s

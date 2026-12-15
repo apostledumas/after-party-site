@@ -46,7 +46,7 @@ export default async (req) => {
     if (!rows[0]) return json(200, { ok: true, again: true });
     // inside the last ~45 minutes the hour-before run has already gone: send the link now, logged as that night's 'reminder'
     const mins = (show.start - Date.now()) / 6e4;
-    const zoom = (Netlify.env.get("ZOOM_LINK") || "").trim();
+    const zoom = (Netlify.env.get("LEADERS_ZOOM_LINK") || Netlify.env.get("ZOOM_LINK") || "").trim();
     const late = mins < 47 && /^https:\/\//.test(zoom);
     try {
       const id = await sendOne(email, leadersRegisteredEmail(rows[0], show, late ? zoom : null));
