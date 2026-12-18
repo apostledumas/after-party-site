@@ -609,6 +609,7 @@ export async function sendReminders(sql, show) {
   const people = await sql`
     SELECT DISTINCT ON (lower(s.email)) lower(s.email) AS email, s.name, s.mine
     FROM (SELECT email, name, (show_at = ${showIso}) AS mine FROM public.signups
+            WHERE COALESCE(track, '') <> 'leaders'   -- Sherman's rule: private-night registrants (pastors) never get the weekly show email
           UNION ALL SELECT email, name, false FROM public.subscribers) s   -- subscribers: /word list, no word request
     WHERE NOT EXISTS (SELECT 1 FROM public.unsubscribes u WHERE u.email = lower(s.email))
       AND NOT EXISTS (SELECT 1 FROM public.email_log l WHERE l.kind = 'reminder' AND l.show_at = ${showIso} AND lower(l.email) = lower(s.email))
