@@ -47,6 +47,36 @@
   to = "/leaders"
   status = 301
 
+# Prophetic Intel Sessions (inquiries): short links land on /intel
+[[redirects]]
+  from = "/invite"
+  to = "/intel"
+  status = 301
+[[redirects]]
+  from = "/blueprint"
+  to = "/intel"
+  status = 301
+[[redirects]]
+  from = "/makeitplain"
+  to = "/intel"
+  status = 301
+[[redirects]]
+  from = "/plain"
+  to = "/intel"
+  status = 301
+[[redirects]]
+  from = "/bookme"
+  to = "/intel"
+  status = 301
+[[redirects]]
+  from = "/book"
+  to = "/intel"
+  status = 301
+[[redirects]]
+  from = "/host"
+  to = "/intel"
+  status = 301
+
 [[headers]]
   for = "/admin/*"
   [headers.values]

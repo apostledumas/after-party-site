@@ -66,7 +66,7 @@ const card = (bg, title, body, fg = C.ink) =>
 /**
  * Full branded email. body is trusted HTML built by the templates below (all user values escaped there).
  */
-function layout({ preheader, kicker, title, intro, image, cards = [], cta, cta2, outro, unsub }) {
+function layout({ preheader, kicker, title, intro, image, cards = [], cta, cta2, outro, unsub, signoff, footnote }) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;800&family=Permanent+Marker&display=swap" rel="stylesheet"><title>${esc(title)}</title></head>
 <body style="margin:0;padding:0;background:${C.ink}">
@@ -83,14 +83,14 @@ function layout({ preheader, kicker, title, intro, image, cards = [], cta, cta2,
     ${cta ? button(cta.label, cta.href, cta.bg, cta.fg) : ""}
     ${cta2 ? `<div style="margin:8px 0 0">${button(cta2.label, cta2.href, C.ink, "#ffffff")}</div>` : ""}
     ${outro ? `<div style="font-size:15px;line-height:1.6;margin:18px 0 0">${outro}</div>` : ""}
-    <div style="font-size:15px;line-height:1.5;margin:22px 0 0">See you there,<br><b>Sherman and The After Party team</b></div>
+    <div style="font-size:15px;line-height:1.5;margin:22px 0 0">${signoff || "See you there,<br><b>Sherman and The After Party team</b>"}</div>
   </td></tr>
   <tr><td style="padding:22px 10px 0;font-family:${FONT};font-size:12px;line-height:1.6;color:#a39d94;text-align:center">
     <a href="${SITE}" style="color:#f6f2ea;text-decoration:none;font-weight:800">theafterparty.tv</a> &nbsp;&middot;&nbsp;
     <a href="${YT}?sub_confirmation=1" style="color:#f6f2ea;text-decoration:none">YouTube</a> &nbsp;&middot;&nbsp;
     <a href="https://instagram.com/shermandumastv" style="color:#f6f2ea;text-decoration:none">@shermandumastv</a><br>
     Live on YouTube every Thursday at 8 PM Central.<br>
-    You're getting this because you requested to come on The After Party.${unsub ? ` <a href="${esc(unsub)}" style="color:#a39d94">Stop show reminders</a>.` : ""}
+    ${footnote || `You're getting this because you requested to come on The After Party.${unsub ? ` <a href="${esc(unsub)}" style="color:#a39d94">Stop show reminders</a>.` : ""}`}
   </td></tr>
 </table></td></tr></table></body></html>`;
 }
@@ -452,6 +452,75 @@ Stop show reminders: ${unsubUrl(row.email)}`,
   };
 }
 
+/* ---------- Prophetic Intel Sessions: inquiries from /intel ---------- */
+const INTEL = "Prophetic Intel Sessions";
+/** to the person who inquired */
+export function intelReceivedEmail(row) {
+  const first = firstName(row.name);
+  return {
+    subject: `${first}, I received your inquiry`,
+    html: layout({
+      preheader: "Thank you for inviting me in. My team will reach out to talk it through.",
+      kicker: sticker(INTEL, C.butter, -2),
+      title: `Thank you, ${esc(first)}.`,
+      intro: `I received your inquiry for <b>${esc(row.org)}</b>. It honors me that you would open your house to what God wants to say.<br><br>My team will reach out to you to talk through dates, who will be in the room and what fits your house best. Nothing is booked yet, and there's nothing you need to send right now.`,
+      cards: [
+        card(C.butter, "Don't brief me on your people.", "When I come, I come knowing nothing about anyone's role. I want to hear it from the Lord. Your team only needs the dates and the room."),
+        card(C.pink, "Start praying now.", "Ask the Lord to prepare your leaders' hearts. Revelation lands deepest on ground that is ready."),
+        card("#ffffff", "Then we make it plain.", "Every word is recorded. Before I leave, we do a first read together, and within two weeks you receive a written execution plan your team can run with."),
+      ],
+      outro: `Want to see the full picture again? <a href="${SITE}/intel" style="color:${C.red};font-weight:800">theafterparty.tv/intel</a>`,
+      signoff: "Grace and peace,<br><b>Sherman Dumas</b>",
+      footnote: "You're getting this because you sent an inquiry at theafterparty.tv/intel.",
+    }),
+    text: `Thank you, ${first}.
+
+I received your inquiry for ${row.org}. It honors me that you would open your house to what God wants to say.
+
+My team will reach out to you to talk through dates, who will be in the room and what fits your house best. Nothing is booked yet, and there's nothing you need to send right now.
+
+- Don't brief me on your people. I come knowing nothing about anyone's role. I want to hear it from the Lord.
+- Start praying now. Ask the Lord to prepare your leaders' hearts.
+- Then we make it plain. Every word is recorded. Before I leave, we do a first read together, and within two weeks you receive a written execution plan.
+
+${SITE}/intel
+
+Grace and peace,
+Sherman Dumas`,
+  };
+}
+/** to Sherman's team: a new inquiry (to his assistant, Sherman cc'd; see intel.mjs) */
+export function intelNotifyEmail(row) {
+  const line = (k, v) => (v ? `<b>${esc(k)}:</b> ${esc(v)}<br>` : "");
+  const wants = (row.wants || []).join(", ");
+  return {
+    subject: `New ${INTEL} inquiry: ${row.org} (${row.org_type})`,
+    html: layout({
+      preheader: `${row.name}, ${row.role || row.org_type}, ${row.location || ""}`,
+      kicker: sticker("New inquiry", C.red, -2),
+      title: esc(row.org),
+      intro: line("Name", row.name) + line("Role", row.role) + line("Type", row.org_type) + line("Location", row.location) +
+        line("Email", row.email) + line("Phone", row.phone) + line("Wants", wants) + line("Leaders", row.size) + line("Timeframe", row.timeframe) +
+        (row.message ? `<br><b>Their note:</b><br>${esc(row.message).replace(/\n/g, "<br>")}` : ""),
+      cta: { label: `Email ${firstName(row.name)}`, href: `mailto:${row.email}` },
+      signoff: "theafterparty.tv/intel",
+      footnote: "Inquiry notice from theafterparty.tv/intel. All inquiries are in theafterparty.tv/admin under Inquiries.",
+    }),
+    text: `New ${INTEL} inquiry
+${row.org} (${row.org_type})
+Name: ${row.name}
+Role: ${row.role || ""}
+Location: ${row.location || ""}
+Email: ${row.email}
+Phone: ${row.phone}
+Wants: ${wants}
+Leaders: ${row.size || ""}
+Timeframe: ${row.timeframe || ""}
+
+${row.message || ""}`,
+  };
+}
+
 /* ---------- Resend ---------- */
 export function mailConfig() {
   return { key: Netlify.env.get("RESEND_API_KEY"), from: Netlify.env.get("MAIL_FROM"), replyTo: Netlify.env.get("MAIL_REPLY_TO") };
@@ -463,7 +532,7 @@ export async function sendOne(to, msg, scheduledAt) {
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
-    body: JSON.stringify({ from, to: [to], ...(replyTo ? { reply_to: replyTo } : {}), subject: msg.subject, html: msg.html, text: msg.text, ...(scheduledAt ? { scheduled_at: scheduledAt } : {}) }),
+    body: JSON.stringify({ from, to: [to], ...(msg.cc && msg.cc.length ? { cc: msg.cc } : {}), ...(replyTo ? { reply_to: replyTo } : {}), subject: msg.subject, html: msg.html, text: msg.text, ...(scheduledAt ? { scheduled_at: scheduledAt } : {}) }),
   });
   const out = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(`resend-${res.status}-${out.name || ""}`);

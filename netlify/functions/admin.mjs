@@ -2,6 +2,7 @@
 //   POST {action:"login", passcode}        -> sets a signed, HttpOnly session cookie (12 hours)
 //   POST {action:"logout"}                 -> clears it
 //   GET  ?show=<ISO or "all">              -> sign-ups + the list of show dates
+//   GET  ?view=inquiries                  -> Prophetic Intel Sessions inquiries from /intel
 //   GET  ?view=testimonies                 -> testimonies + average accuracy / impact
 //   POST {action:"invite", ids:[...]}      -> picks them: "you're up" email with the Zoom link now,
 //                                              and a thank-you + testimony request scheduled for noon CT the next day
@@ -65,6 +66,10 @@ export default async (req) => {
   if (req.method === "GET") {
     if (!session(req)) return json(401, { error: "Log in." });
     const q = new URL(req.url).searchParams;
+    if (q.get("view") === "inquiries") {
+      const rows = await sql`SELECT id, name, email, phone, org, org_type, role, location, wants, size, timeframe, message, status, created_at FROM public.inquiries ORDER BY created_at DESC LIMIT 1000`;
+      return json(200, { rows });
+    }
     if (q.get("view") === "testimonies") {
       const [stats] = await sql`SELECT count(*)::int AS n, round(avg(accuracy), 1)::float AS accuracy, round(avg(impact), 1)::float AS impact,
                                        count(accuracy)::int AS n_acc, count(impact)::int AS n_imp, count(testimony)::int AS n_text FROM public.testimonies`;

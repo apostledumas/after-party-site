@@ -111,7 +111,7 @@
   </div></header>
 
   <div class="wrap">
-    <nav class="tabs" aria-label="Views"><button type="button" class="tab on" data-tab="signups">Sign-ups</button><button type="button" class="tab" data-tab="testimonies">Testimonies</button></nav>
+    <nav class="tabs" aria-label="Views"><button type="button" class="tab on" data-tab="signups">Sign-ups</button><button type="button" class="tab" data-tab="testimonies">Testimonies</button><button type="button" class="tab" data-tab="inquiries">Inquiries</button></nav>
     <div id="signupsView">
     <div class="stats" id="stats"></div>
     <p class="note" id="emailNote" hidden>Email isn't connected yet. "Invite" will mark people invited, but no Zoom link goes out until Resend is set up.</p>
@@ -134,6 +134,11 @@
       <p class="sub" style="margin:0 0 14px">Thank-you emails go out at noon Central the day after someone is picked, asking for their scores and story. Anyone can also leave one at <a href="/testify" style="color:var(--butter)">/testify</a>.</p>
       <div class="tlist" id="tList"></div>
       <p class="empty" id="tEmpty" hidden>No testimonies yet.</p>
+    </div>
+    <div id="inqView" hidden>
+      <p class="sub" style="margin:0 0 14px">Prophetic Intel Sessions inquiries from <a href="/intel" style="color:var(--butter)">/intel</a>.</p>
+      <div class="tlist" id="iList"></div>
+      <p class="empty" id="iEmpty" hidden>No inquiries yet.</p>
     </div>
   </div>
 </section>
@@ -229,6 +234,7 @@ $("#pass-btn").addEventListener("click", () => act({ action: "status", status: "
 $("#undo-btn").addEventListener("click", () => act({ action: "status", status: "requested" }));
 
 $("#csv").addEventListener("click", () => {
+  if (tab === "inquiries") { const rows = window.__inquiries || [], q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`; const csv = ["name,email,phone,org,type,role,location,wants,leaders,timeframe,message,date"].concat(rows.map((r) => [r.name, r.email, r.phone, r.org, r.org_type, r.role, r.location, (r.wants || []).join("; "), r.size, r.timeframe, r.message, r.created_at].map(q).join(","))).join("\n"); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "intel-inquiries.csv"; a.click(); return; }
   if (tab === "testimonies") { const rows = window.__testimonies || [], q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`; const csv = ["name,email,phone,accuracy,impact,testimony,ok_to_share,source,date"].concat(rows.map((r) => [r.name, r.email, r.phone, r.accuracy, r.impact, r.testimony, r.ok_to_share, r.source, r.created_at].map(q).join(","))).join("\n"); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "after-party-testimonies.csv"; a.click(); return; }
   const rows = visible(), head = ["name", "email", "phone", "show", "status", "signed_up", "role", "church", "city"];
   const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
@@ -242,10 +248,19 @@ let tab = "signups";
 document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => {
   tab = b.dataset.tab;
   document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("on", x === b));
-  $("#signupsView").hidden = tab !== "signups"; $("#testView").hidden = tab !== "testimonies";
+  $("#signupsView").hidden = tab !== "signups"; $("#testView").hidden = tab !== "testimonies"; $("#inqView").hidden = tab !== "inquiries";
   document.querySelector(".actionbar").hidden = tab !== "signups";
   if (tab === "testimonies") loadTestimonies();
+  if (tab === "inquiries") loadInquiries();
 }));
+async function loadInquiries() {
+  const d = await api("GET", null, "?view=inquiries");
+  $("#iList").innerHTML = d.rows.map((r) => `<div class="tcard"><div class="top"><span class="name">${esc(r.org)}</span><span class="score">${esc(r.org_type)}</span>
+    <span class="sub">${esc(r.name)}${r.role ? ` (${esc(r.role)})` : ""} &middot; ${esc(r.email)} &middot; ${esc(r.phone)}${r.location ? ` &middot; ${esc(r.location)}` : ""} &middot; ${esc(fmt(r.created_at, { month: "short", day: "numeric", year: "numeric" }))}</span></div>
+    <div class="text"><b>Wants:</b> ${esc((r.wants || []).join(", "))}${r.size ? ` &middot; <b>Leaders:</b> ${esc(r.size)}` : ""}${r.timeframe ? ` &middot; <b>When:</b> ${esc(r.timeframe)}` : ""}${r.message ? `<br><br>${esc(r.message)}` : ""}</div></div>`).join("");
+  $("#iEmpty").hidden = d.rows.length > 0;
+  window.__inquiries = d.rows;
+}
 async function loadTestimonies() {
   const d = await api("GET", null, "?view=testimonies");
   const st = d.stats || {};
